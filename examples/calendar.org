@@ -1,0 +1,36 @@
+* alex / Sarah 1:1 <2026-01-26 Mon 09:00-09:30>
+:PROPERTIES:
+:PARTICIPANTS: Sarah Chen <schen@example.com>, Alex Rivera <arivera@example.com>
+:END:
+[[https://teams.microsoft.com/l/meetup-join/abc123][📹 Join Meeting]]
+
+* Engineering Town Hall <2026-01-26 Mon 10:00-11:00>
+:PROPERTIES:
+:PARTICIPANTS: Alex Rivera, Sarah Chen, Casey Park, Brian Taylor, Joe Kim, Sam Lee
+:END:
+[[https://teams.microsoft.com/l/meetup-join/def456][📹 Join Meeting]]
+
+* Lunch Break <2026-01-26 Mon 12:00-13:00>
+
+* Jordan Lee / alex 1:1 <2026-01-26 Mon 14:00-14:30>
+:PROPERTIES:
+:PARTICIPANTS: Jordan Lee <Jordan Lee@example.com>, Alex Rivera <arivera@example.com>
+:END:
+[[https://teams.microsoft.com/l/meetup-join/ghi789][📹 Join Meeting]]
+
+* DOCS SLT Sync <2026-01-26 Mon 15:00-16:00>
+:PROPERTIES:
+:PARTICIPANTS: Alex Rivera, Marion Lopez, Brian Taylor
+:END:
+
+* Company All Hands <2026-01-27 Tue>
+
+* Casey Park / alex 1:1 <2026-01-27 Tue 09:30-10:00>
+:PROPERTIES:
+:PARTICIPANTS: Casey Park <Casey Park@example.com>, Alex Rivera <arivera@example.com>
+:END:
+
+* Sprint Planning <2026-01-27 Tue 14:00-15:30>
+:PROPERTIES:
+:PARTICIPANTS: Alex Rivera, Sarah Chen, Joe Kim
+:END:
