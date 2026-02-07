@@ -37,7 +37,7 @@ status:  ## Show service status on webhook.example.com
 	ssh -t $(REMOTE_HOST) 'sudo systemctl status $(SERVICE) --no-pager'
 
 logs:  ## Tail service logs on webhook.example.com
-	ssh -t $(REMOTE_HOST) 'sudo journalctl -u $(SERVICE) -f --no-pager'
+	ssh -t $(REMOTE_HOST) 'sudo journalctl -t $(SERVICE) -f --no-pager'
 
 ssh:  ## SSH to webhook.example.com
 	@ssh $(REMOTE_HOST)
