@@ -7,7 +7,7 @@
 REMOTE_HOST := user@remote-transcriber
 REMOTE_DIR := ~/transcriber
 WHISPER_DIR := ~/whisper.cpp
-WHISPER_MODEL := large-v3
+WHISPER_MODEL := small.en-tdrz
 SERVICE_LABEL := com.transcriber
 PLIST := $(SERVICE_LABEL).plist
 
