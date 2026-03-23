@@ -57,8 +57,8 @@ HOST = os.getenv("TRANSCRIBER_HOST", "0.0.0.0")
 PORT = int(os.getenv("TRANSCRIBER_PORT", "8000"))
 LOCAL_SPEAKER_LABEL = os.getenv("LOCAL_SPEAKER_LABEL", "alex")
 LOCAL_SPEAKER_CHANNEL = int(os.getenv("LOCAL_SPEAKER_CHANNEL", "2"))
-LOCAL_SPEAKER_MIN_DBFS = float(os.getenv("LOCAL_SPEAKER_MIN_DBFS", "-38"))
-LOCAL_SPEAKER_DOMINANCE_DB = float(os.getenv("LOCAL_SPEAKER_DOMINANCE_DB", "6"))
+LOCAL_SPEAKER_MIN_DBFS = float(os.getenv("LOCAL_SPEAKER_MIN_DBFS", "-40"))
+LOCAL_SPEAKER_DOMINANCE_DB = float(os.getenv("LOCAL_SPEAKER_DOMINANCE_DB", "4.5"))
 
 # Logging
 logging.basicConfig(
