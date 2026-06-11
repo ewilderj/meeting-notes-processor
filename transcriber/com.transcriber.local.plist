@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.transcriber.local</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/uv</string>
+        <string>run</string>
+        <string>/Users/CHANGEME/git/meeting-notes-processor/transcriber/server/transcriber.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/CHANGEME/git/meeting-notes-processor/transcriber/server</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>WEBHOOK_URL</key>
+        <string>http://webhook.example.com:9876/webhook</string>
+        <key>TRANSCRIBER_HOST</key>
+        <string>127.0.0.1</string>
+        <key>TRANSCRIBER_PORT</key>
+        <string>8000</string>
+        <key>TRANSCRIBE_WHILE_RECORDING</key>
+        <string>false</string>
+        <key>TRANSCRIPTION_IDLE_DELAY_SECONDS</key>
+        <string>30</string>
+        <key>WHISPER_TASKPOLICY_BACKGROUND</key>
+        <string>true</string>
+        <key>WHISPER_NICE</key>
+        <string>20</string>
+        <key>WHISPER_THREADS</key>
+        <string>2</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/CHANGEME/Library/Logs/transcriber-local.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/CHANGEME/Library/Logs/transcriber-local.log</string>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>
