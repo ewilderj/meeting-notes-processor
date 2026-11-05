@@ -56,7 +56,8 @@ Sign in on each host as the macOS user that runs the LaunchAgent (for example,
 ```bash
 az login --tenant YOUR_TENANT_ID --allow-no-subscriptions
 gh custom feed doctor --auth
-uv run --with pyyaml python -c "import yaml"
+# On remote-transcriber (after deploying server/); locally use the matching plist path:
+UV_CONFIG_FILE="$HOME/transcriber/uv-custom feed.toml" uv run --with pyyaml python -c "import yaml"
 ```
 
 The last command checks actual package access; `doctor --auth` alone does not.
@@ -65,12 +66,18 @@ launchd does not inherit shell profiles. If authentication uses custom
 environment. Never store custom feed tokens in plists. Expired Azure sessions need
 interactive renewal outside launchd.
 
-The root `uv.toml` configures custom feed as the sole default Python index. A matching
-`server/uv.toml` travels with the independently deployed server directory; keep
-the two index definitions in sync. Use `uv ...` for package-resolving
-commands. Dependencies remain in PEP 723 script metadata; there is no project
-`uv.lock` to regenerate. The menu bar's uv child processes inherit custom feed credentials
-from the wrapper while it is running.
+`service-configs/uv-custom feed.toml` configures custom feed as the sole default Python index.
+A matching `server/uv-custom feed.toml` travels with the independently deployed server
+directory; keep the two index definitions in sync. Each plist selects its config
+through an absolute `UV_CONFIG_FILE` path; customize that path when relocating
+the code. The obsolete VBAN receiver template also expects the deployed server
+config in `~/transcriber/`. Ordinary CLI and CI runs do not auto-discover these
+files and retain their existing index behavior.
+
+For manual custom feed commands, set `UV_CONFIG_FILE` as above and use `uv ...`.
+Dependencies remain in PEP 723 script metadata; there is no project `uv.lock` to
+regenerate. The menu bar's uv child processes inherit both the explicit config
+and custom feed credentials from the wrapper while it is running.
 
 Updating these source templates does not update installed LaunchAgents.
 Restart targets reload the installed plist, not the repository template; apply
