@@ -123,6 +123,15 @@ This separation keeps your notes history clean and lets you update the processor
   - **Google Gemini CLI**: `npm install` (included in package.json)
     - Requires Google AI API key or interactive authentication
 
+Python package resolution now uses custom feed (custom feed), configured
+in `uv.toml`. For local commands below that resolve dependencies, replace
+`uv ...` with `uv ...` (for example,
+`uv run run_summarization.py`). This requires the `gh custom feed` extension,
+Azure CLI >=2.54, an Azure login, and authorization to the GitHub custom feed Python feed.
+See [service setup](service-configs/README.md#macos-launchd) for authentication
+and launchd prerequisites. CI needs its own custom feed identity configuration; an
+employee's local Azure login is not available in GitHub Actions.
+
 ---
 
 ## Setup

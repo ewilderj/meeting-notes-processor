@@ -4,6 +4,28 @@ This directory contains configuration files to run the webhook daemon as a prope
 
 ## macOS (launchd)
 
+Python packages are resolved through custom feed (custom feed), configured
+as the sole default index in the repository's `uv.toml`. The plist runs
+`/opt/homebrew/bin//opt/homebrew/bin/uv run ...`; customize both absolute
+paths if your tools are installed elsewhere. Its `PATH` must also include Azure
+CLI (`az`), since launchd does not load your shell profile.
+
+Before installing, install the `gh custom feed` extension and Azure CLI >=2.54, sign in
+to Azure as the **same macOS user that runs the agent**, and verify feed access:
+
+```bash
+az login --tenant YOUR_TENANT_ID --allow-no-subscriptions
+gh custom feed doctor --auth
+uv run --with pyyaml python -c "import yaml"
+```
+
+`doctor --auth` checks token acquisition, not feed authorization. custom feed credentials
+are temporary; do not put them in the plist. If you use custom `AZURE_CONFIG_DIR`
+or `GH_CONFIG_DIR` locations, set those paths in the plist too. Azure sessions
+can expire and require interactive renewal outside launchd. Use `uv ...`
+for dependency-resolving commands from this repository. There is no project
+`uv.lock`: scripts declare their own PEP 723 dependencies.
+
 1. **Edit the plist file** to set correct paths:
    ```bash
    # Copy and customize
