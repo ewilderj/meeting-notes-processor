@@ -1,0 +1,3 @@
+# Supply-chain hardening: only resolve package versions published at least
+# seven days ago, giving the ecosystem time to catch malicious releases.
+exclude-newer = "7 days"

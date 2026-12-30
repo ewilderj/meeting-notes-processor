@@ -114,7 +114,7 @@ This separation keeps your notes history clean and lets you update the processor
 
 ## Requirements
 
-- **Python 3.11+** with [uv](https://docs.astral.sh/uv/) package manager
+- **Python 3.11+** with [uv](https://docs.astral.sh/uv/) package manager (the repo's `uv.toml` only installs package versions at least seven days old)
 - **Node.js 22+** with npm
 - **AI Backend** (choose one):
   - **GitHub Copilot CLI**: `npm install` (included in package.json)

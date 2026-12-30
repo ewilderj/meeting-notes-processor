@@ -43,6 +43,13 @@ When working with separated repositories:
 
 **Always use `uv` for Python package management and execution.**
 
+The root `uv.toml` sets a **seven-day dependency cooldown** (`exclude-newer = "7 days"`):
+uv only resolves package versions published at least a week ago. Keep it, and don't
+bypass it with `--exclude-newer` overrides or newer pins. For an urgent security fix
+still inside the window, exempt only that package
+(`uv lock --exclude-newer-package <pkg>=false`) and say so in the commit message.
+A private `UV_CONFIG_FILE` replaces this file, so it must set its own cooldown.
+
 Installed services are an exception for execution: launchd/systemd and their
 Python child processes use persistent `.venv/bin/python` directly, with no uv
 sync or package download at runtime. Run `make runtime` before installing or
