@@ -4,6 +4,47 @@ End-to-end setup for meeting transcription: laptop audio → VBAN streaming → 
 
 This guide covers both the **client** (your laptop) and the **server**. The server can be either the transcription appliance ("remote-transcriber") or this laptop for local transcription.
 
+**Most people should start with the one-Mac setup below.** A second machine
+(Part 1) only helps if transcription slows your laptop down during back-to-back
+meetings; you can move to it later without reinstalling the laptop side.
+
+## Quick Start: One Mac
+
+Everything runs on your laptop; no second machine or Tailscale needed.
+
+1. **Route meeting audio:** install BlackHole 2ch and configure SoundSource
+   ([3.1](#31-install-blackhole-2ch) and [3.2](#32-configure-soundsource)).
+2. **Build Whisper and the helpers:**
+   ```bash
+   cd transcriber
+   ./setup/03-whisper.sh                # whisper.cpp + small.en-tdrz model
+   make build                           # mic_active helper for Teams detection
+   ```
+3. **Install the local transcriber and the menu bar app:**
+   ```bash
+   make local-transcriber-install
+   make meeting-bar-install             # targets 127.0.0.1 by default
+   ```
+4. **Tell the transcriber where to send transcripts and what to call you** (optional,
+   but recommended):
+   ```bash
+   P=~/Library/LaunchAgents/com.transcriber.local.plist
+   plutil -replace EnvironmentVariables.WEBHOOK_URL -string http://localhost:9876/webhook $P
+   plutil -replace EnvironmentVariables.LOCAL_SPEAKER_LABEL -string "Your Name" $P
+   make local-transcriber-restart
+   ```
+   `WEBHOOK_URL` points at a running [meetingnotesd](../README.md#automated-processing-with-meetingnotesd).
+   `LOCAL_SPEAKER_LABEL` is how your own microphone is labelled in transcripts
+   (`[speaker:Your Name]`); see [Customizing the Prompt](../README.md#customizing-the-prompt).
+
+**If `WEBHOOK_URL` is not set**, nothing leaves your laptop: each transcript is
+saved as a `.txt` next to its recording in `~/transcriber/recordings/`. Copy it
+into your data repo's `inbox/` and run `run_summarization.py` yourself. Recordings
+and transcripts there are **deleted after 7 days** (`RECORDING_MAX_AGE_DAYS`).
+
+Then use the menu bar app as described in [Part 4](#part-4-daily-usage). The rest
+of this guide explains each piece in detail.
+
 ## Architecture Overview
 
 ```text
@@ -66,14 +107,18 @@ installed transcriber plist to enable delivery; with no URL, transcripts stay lo
 | Mac with Apple Silicon | Laptop | Audio capture and VBAN streaming |
 | Xcode Command Line Tools | Laptop | Required for building `mic_active` Swift helper (`xcode-select --install`) |
 | Mac Mini M1+ | Optional server ("remote-transcriber") | Whisper transcription with Metal GPU |
-| [Tailscale](https://tailscale.com/) | Both | Secure networking between machines |
+| [Tailscale](https://tailscale.com/) | Both (two-machine setup only) | Secure networking between machines |
 | [BlackHole 2ch](https://existential.audio/blackhole/) | Laptop | Virtual audio device for routing |
 | [SoundSource](https://rogueamoeba.com/soundsource/) | Laptop | Per-app audio output routing |
-| SSH key access | Laptop → remote-transcriber | Deployment and management |
+| SSH key access | Laptop → remote-transcriber (two-machine setup only) | Deployment and management |
 
 ---
 
-## Part 1: Server Setup (Remote Transcriber)
+## Part 1: Server Setup (Remote Transcriber, Optional)
+
+Skip this part for the one-Mac setup. Set `TRANSCRIBER_TARGET_HOST` (and, if
+needed, `REMOTE_HOST`) in a gitignored `transcriber/Makefile.local` so the
+targets below reach your server.
 
 The server runs the transcriber service — whisper.cpp for speech-to-text, listening for VBAN audio packets from your laptop.
 
@@ -160,14 +205,14 @@ Environment variables (set in `com.transcriber.plist`):
 
 ---
 
-## Part 2: Local Transcriber Setup (Optional)
+## Part 2: Local Transcriber Setup (One Mac)
 
 Local mode keeps the same VBAN/API architecture, but runs `transcriber.py` on this laptop instead of remote-transcriber:
 
-```javascript
+```text
 laptop meeting_bar.py ──VBAN──► 127.0.0.1:6980
 meeting_bar.py ──HTTP──► http://127.0.0.1:8000
-local transcriber ──webhook──► http://webhook.example.com:9876/webhook
+local transcriber ──webhook──► $WEBHOOK_URL (optional; otherwise saved locally)
 ```
 
 This is useful when you want everything to stay on the laptop, but Whisper must not compete aggressively with Teams. The local launchd plist runs Whisper with these safeguards:
@@ -396,7 +441,7 @@ Features:
 
 - **Auto-detection**: Automatically starts recording when Zoom or Teams meetings begin, and stops when they end
 - **Manual control**: Click Start Recording… / Stop Recording from the menu
-- **Remote Transcriber status**: Shows connection status with the transcription server
+- **Transcriber status**: Shows connection status with the transcription server
 - **Toggle auto-detect**: Disable/enable automatic meeting detection via checkbox
 
 The app detects meetings by:
@@ -436,7 +481,7 @@ uv run meeting.py status
 1. `meeting.py start` detects BlackHole + your mic, launches `vban_send.py` in dual-input mixed mode
 2. VBAN sender captures from BlackHole (remote participants) AND your mic (your voice), mixes them, streams UDP packets to the configured target
 3. `meeting.py start` calls `POST /start` on the target transcriber, which opens a VBAN capture socket
-4. When you run `meeting.py stop`, the target writes the WAV, runs whisper.cpp, and POSTs the transcript to the meetingnotesd webhook
+4. When you run `meeting.py stop`, the target writes the WAV, runs whisper.cpp, and POSTs the transcript to the meetingnotesd webhook (or keeps it locally if `WEBHOOK_URL` is unset)
 5. meetingnotesd runs AI summarization and writes org-mode notes
 
 ### Command Reference
@@ -454,7 +499,7 @@ uv run meeting.py start "Title" -m "MacBook Air Mic" # Use specific mic
 
 ---
 
-## Part 4: Makefile Reference
+## Part 5: Makefile Reference
 
 All server management happens from your laptop via `make`:
 

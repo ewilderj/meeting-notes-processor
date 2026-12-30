@@ -9,6 +9,7 @@ Read my blog post for the [story of how this came to be](https://wilder-james.co
 ## Table of Contents
 
 - [Overview](#overview)
+  - [Recording Meetings (Optional)](#recording-meetings-optional)
 - [Choosing Your Setup](#choosing-your-setup)
 - [Requirements](#requirements)
 - [Setup](#setup)
@@ -24,7 +25,7 @@ Read my blog post for the [story of how this came to be](https://wilder-james.co
 - [Output Format](#output-format)
 - [Command Reference](#command-reference)
 - [Troubleshooting](#troubleshooting)
-
+- [Copilot Skills (Optional)](#copilot-skills-optional)
 ---
 
 ## Overview
@@ -72,6 +73,15 @@ This tool processes meeting transcripts from any source—MacWhisper, Zoom, Team
 | **GitHub Actions (push)** | `git push` to inbox/ | Cloud | Set-and-forget, no daemon |
 | **Daemon: Standalone** | Webhook (e.g., MacWhisper) | Local | Real-time, privacy, offline |
 | **Daemon: Relay** | Webhook → workflow_dispatch | Cloud | Real-time + cloud power |
+
+### Recording Meetings (Optional)
+
+Already have transcripts from MacWhisper, Zoom or Teams? Skip this. Otherwise,
+[`transcriber/`](transcriber/SETUP.md) includes a macOS menu bar app that detects
+Zoom and Teams meetings, records both sides, transcribes them locally with
+whisper.cpp and sends the transcript to `meetingnotesd`. Start with its
+[one-Mac quick start](transcriber/SETUP.md#quick-start-one-mac); a separate
+transcription machine is optional.
 
 ---
 
@@ -208,6 +218,22 @@ Edit the prompt to customize:
 - Org-mode formatting preferences
 
 The prompt uses `{input_file}` and `{output_file}` placeholders which are filled in at runtime.
+
+**Add your own context.** The bundled `prompt.txt` is deliberately generic: it
+doesn't know who you are. Notes get much better when it does, so copy it into
+your data repo (which can stay private) and add a short paragraph such as:
+
+```text
+The user's name is Sam Lee, which speech recognition may hear as "Sam Leigh".
+Sam is an engineering manager. Sam's team: Priya Shah, Tom Okafor, Ana Ruiz.
+Recordings label Sam's own microphone as [speaker:Sam Lee].
+```
+
+Names of colleagues help the AI spell them correctly and attribute action items.
+If you use the [transcriber](transcriber/SETUP.md), set its `LOCAL_SPEAKER_LABEL`
+to the same name, and set `MEETING_OWNER_NAME` for `run_summarization.py` so
+you aren't counted as the other person in 1:1s. Keep this personal prompt in
+your data repo rather than in this repository.
 
 **Example customizations:**
 
@@ -787,16 +813,21 @@ uv run send_transcript.py transcript.txt http://localhost:9876/webhook
 ## More Information
 
 - [AGENTS.md](AGENTS.md) — Instructions for AI coding agents working on this project
-- [PRD.md](PRD.md) — Product requirements and implementation details
+- [docs/PRD.md](docs/PRD.md) — Product requirements and implementation details
+- [transcriber/SETUP.md](transcriber/SETUP.md) — Recording and local transcription setup
 - [examples/](examples/) — Sample transcripts for testing
 
 ---
 
-## Copilot Skills
+## Copilot Skills (Optional)
 
-This repo includes skills for GitHub Copilot CLI that extend meeting notes functionality.
+This repo includes skills for GitHub Copilot CLI that extend meeting notes functionality. None are needed for normal processing.
 
 ### WorkIQ Notes Skill
+
+> **Requires Microsoft 365 Copilot.** This skill only works if your organization
+> licenses Microsoft 365 Copilot and you have the WorkIQ MCP server configured.
+> Most users can ignore it.
 
 Generate meeting notes for meetings you missed by querying Microsoft 365 Copilot (WorkIQ).
 
@@ -813,17 +844,17 @@ You: "Generate notes for the Documentation Planning Review on 2026-02-04"
 
 Copilot:
 - Queries WorkIQ for that meeting
-- Creates ~/git/meeting-notes/notes/20260204-documentation-planning.org
+- Creates notes/20260204-documentation-planning.org in your data repo
 - Commits and pushes automatically
 ```
 
 **Setup:**
-1. Symlink the skill to your Copilot skills directory:
+1. Symlink the skill to your Copilot skills directory (run from this repo):
    ```bash
-   ln -sf ~/git/meeting-notes-processor/skills/workiq-notes ~/.copilot/skills/workiq-notes
+   ln -sf "$PWD/skills/workiq-notes" ~/.copilot/skills/workiq-notes
    ```
 2. Ensure WorkIQ MCP server is configured and EULA accepted
-3. Configure `data_repo` in `config.yaml` or use default `~/git/meeting-notes`
+3. Configure `data_repo` in `config.yaml` (otherwise it defaults to `~/git/meeting-notes`)
 
 **Limitations:**
 - WorkIQ returns excerpts/snippets, not full transcripts
