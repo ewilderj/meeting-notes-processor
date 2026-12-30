@@ -1,4 +1,4 @@
-* alex / Sarah 1:1 <2026-01-26 Mon 09:00-09:30>
+* Alex / Sarah 1:1 <2026-01-26 Mon 09:00-09:30>
 :PROPERTIES:
 :PARTICIPANTS: Sarah Chen <schen@example.com>, Alex Rivera <arivera@example.com>
 :END:
@@ -12,22 +12,22 @@
 
 * Lunch Break <2026-01-26 Mon 12:00-13:00>
 
-* Jordan Lee / alex 1:1 <2026-01-26 Mon 14:00-14:30>
+* Jordan / Alex 1:1 <2026-01-26 Mon 14:00-14:30>
 :PROPERTIES:
-:PARTICIPANTS: Jordan Lee <Jordan Lee@example.com>, Alex Rivera <arivera@example.com>
+:PARTICIPANTS: Jordan Lee <jordan@example.com>, Alex Rivera <arivera@example.com>
 :END:
 [[https://teams.microsoft.com/l/meetup-join/ghi789][📹 Join Meeting]]
 
-* DOCS SLT Sync <2026-01-26 Mon 15:00-16:00>
+* Documentation Planning Sync <2026-01-26 Mon 15:00-16:00>
 :PROPERTIES:
 :PARTICIPANTS: Alex Rivera, Marion Lopez, Brian Taylor
 :END:
 
 * Company All Hands <2026-01-27 Tue>
 
-* Casey Park / alex 1:1 <2026-01-27 Tue 09:30-10:00>
+* Casey / Alex 1:1 <2026-01-27 Tue 09:30-10:00>
 :PROPERTIES:
-:PARTICIPANTS: Casey Park <Casey Park@example.com>, Alex Rivera <arivera@example.com>
+:PARTICIPANTS: Casey Park <caseyp@example.com>, Alex Rivera <arivera@example.com>
 :END:
 
 * Sprint Planning <2026-01-27 Tue 14:00-15:30>

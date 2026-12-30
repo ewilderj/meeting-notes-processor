@@ -50,7 +50,7 @@ import sounddevice as sd
 # Configuration
 # ---------------------------------------------------------------------------
 
-TRANSCRIBER_TARGET_HOST = os.getenv("TRANSCRIBER_TARGET_HOST", "remote-transcriber")
+TRANSCRIBER_TARGET_HOST = os.getenv("TRANSCRIBER_TARGET_HOST", "127.0.0.1")
 TRANSCRIBER_URL = os.getenv("TRANSCRIBER_URL", f"http://{TRANSCRIBER_TARGET_HOST}:8000")
 VBAN_TARGET_HOST = os.getenv("PILOT_HOST", TRANSCRIBER_TARGET_HOST)
 VBAN_PORT = int(os.getenv("VBAN_PORT", "6980"))
@@ -364,7 +364,7 @@ def cmd_stop(args):
     if result:
         print(f"✅ Recording stopped: {result.get('title', '?')}")
         print(f"   Duration: {result.get('duration_seconds', '?')}s")
-        print(f"   Transcription queued — will be posted to webhook.example.com webhook automatically.")
+        print(f"   Transcription queued — will be posted to the configured webhook automatically.")
     else:
         print("⚠️  No active recording found (may have already been stopped)")
 

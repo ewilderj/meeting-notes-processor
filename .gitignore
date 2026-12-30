@@ -10,3 +10,5 @@ __pycache__/
 SYSTEM-REVIEW.md
 config.yaml
 nohup.out
+AGENTS.local.md
+Makefile.local

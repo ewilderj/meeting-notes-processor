@@ -23,7 +23,7 @@ laptop                          remote-transcriber (Mac Mini)                web
 
 ## Critical Rules
 
-1. **NEVER edit files directly on remote-transcriber.** remote-transcriber is deployed from this repo.
+1. **NEVER edit files directly on remote-transcriber.** Remote Transcriber is deployed from this repo.
    Edit `transcriber/server/transcriber.py` here, commit, then `make deploy`.
 2. **Always use `uv run`**, never `python3` or `pip`. All scripts use PEP 723
    inline script metadata for dependencies. Exception: installed services and
@@ -73,7 +73,7 @@ make logs     # tail -f the service log
 
 `make deploy` does:
 - `rsync` of `server/`, excluding `recordings/` and `.venv/`
-- Installation-only custom feed preparation with `bash prepare-runtime.sh`
+- Preparing the persistent runtime with `bash prepare-runtime.sh`
 - `launchctl bootout` + `launchctl bootstrap` to restart `com.transcriber`
 
 ## Changing the menu bar app
@@ -130,7 +130,7 @@ or mDNS).
 | `WHISPER_CLI` | `~/whisper.cpp/build/bin/whisper-cli` | |
 | `WHISPER_MODEL` | `~/whisper.cpp/models/ggml-small.en-tdrz.bin` | Tinydiarize-enabled English model |
 | `RECORDINGS_DIR` | `~/transcriber/recordings` | WAV + txt files |
-| `WEBHOOK_URL` | `http://webhook.example.com:9876/webhook` | Set in launchd plist |
+| `WEBHOOK_URL` | unset | Configure in the local launchd plist to enable delivery |
 | `VBAN_PORT` | `6980` | |
 | `TRANSCRIBER_HOST` | `0.0.0.0` | |
 | `TRANSCRIBER_PORT` | `8000` | |
@@ -139,7 +139,7 @@ or mDNS).
 | `WHISPER_TASKPOLICY_BACKGROUND` | `false` | Run whisper through `taskpolicy -b`; local launchd sets `true` |
 | `TRANSCRIBE_WHILE_RECORDING` | `true` | If `false`, queued transcriptions wait while a new recording is active |
 | `TRANSCRIPTION_IDLE_DELAY_SECONDS` | `0` | Quiet window before Whisper starts; local launchd sets `30` |
-| `LOCAL_SPEAKER_LABEL` | `alex` | Label emitted for the local mic channel |
+| `LOCAL_SPEAKER_LABEL` | `Local speaker` | Label emitted for the local mic channel |
 | `LOCAL_SPEAKER_CHANNEL` | `2` | 1-based channel index for the local mic in stereo captures |
 | `LOCAL_SPEAKER_MIN_DBFS` | `-40` | Minimum mic level required before labeling a segment |
 | `LOCAL_SPEAKER_DOMINANCE_DB` | `4.5` | Required dB lead over other channels to label the local speaker |
@@ -148,7 +148,7 @@ or mDNS).
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `TRANSCRIBER_TARGET_HOST` | `remote-transcriber` | Default host for both HTTP API and VBAN target; set `127.0.0.1` for local mode |
+| `TRANSCRIBER_TARGET_HOST` | `127.0.0.1` | Default host for both HTTP API and VBAN target; set `127.0.0.1` for local mode |
 | `TRANSCRIBER_URL` | `http://$TRANSCRIBER_TARGET_HOST:8000` | Overrides HTTP API target when set |
 | `PILOT_HOST` | `$TRANSCRIBER_TARGET_HOST` | Legacy override for VBAN target |
 | `VBAN_PORT` | `6980` | |
@@ -171,11 +171,11 @@ or mDNS).
 - **Local speaker labeling**: In dual-input mode, the laptop now sends remote
   audio on the left channel and the local mic on the right channel. The
   transcriber annotates high-confidence mic-dominant segments as
-  `[speaker:alex]` before handing the transcript to the summarizer.
+  `[speaker:Local speaker]` before handing the transcript to the summarizer.
 - **Room capture**: `Start Room Recording` captures only the laptop's physical
   microphone as mono audio and emits `capture_mode: room`. The summarizer uses
   room-specific guidance to reconcile diarization oversplitting; it must not
-  infer alex from channel dominance because both sides share one acoustic channel.
+  infer the local speaker from channel dominance because both sides share one acoustic channel.
 
 ## Meeting Detection — Key Constraints
 

@@ -22,7 +22,7 @@ Installed services are an exception for execution: launchd/systemd and their
 Python child processes use persistent `.venv/bin/python` directly, with no uv
 sync or package download at runtime. Run `make runtime` before installing or
 updating the webhook; transcriber environments have their own preparation
-targets. Preparation uses custom feed-authenticated uv and existing PEP 723 metadata.
+targets. Preparation uses uv and existing PEP 723 metadata.
 
 ### Running Python Scripts
 
@@ -108,7 +108,8 @@ Supports `--workspace` argument (or `WORKSPACE_DIR` env var as fallback):
 
 ## Deployment
 
-The `Makefile` handles deployment to webhook.example.com (the production server):
+The `Makefile` handles deployment to the production server. Set `REMOTE_HOST`
+(and optionally `REMOTE_DIR`) in a gitignored `Makefile.local`:
 
 ```bash
 make deploy    # Push to git, pull on webhook.example.com, restart service

@@ -4,8 +4,12 @@
 # Remote targets: provision/deploy/status/logs/check operate on "remote-transcriber" over SSH
 # Usage: cd transcriber && make <target>
 
-REMOTE_HOST := user@remote-transcriber
-REMOTE_DIR := ~/transcriber
+# Optional, gitignored overrides (e.g. TRANSCRIBER_TARGET_HOST := myhost)
+-include Makefile.local
+
+TRANSCRIBER_TARGET_HOST ?= transcriber.example.com
+REMOTE_HOST ?= user@$(TRANSCRIBER_TARGET_HOST)
+REMOTE_DIR ?= ~/transcriber
 WHISPER_DIR := ~/whisper.cpp
 WHISPER_MODEL := small.en-tdrz
 SERVICE_LABEL := com.transcriber
@@ -36,10 +40,10 @@ MEETING_BAR_PLIST := $(MEETING_BAR_LABEL).plist
 LOCAL_TRANSCRIBER_LABEL := com.transcriber.local
 LOCAL_TRANSCRIBER_PLIST := $(LOCAL_TRANSCRIBER_LABEL).plist
 
-runtime:  ## Prepare menu bar, CLI, and VBAN dependencies through custom feed
-	bash server/prepare-runtime.sh "$(CURDIR)/.venv" "$(abspath ../service-configs/uv-custom feed.toml)" meeting_bar.py meeting.py vban/vban_send.py vban/vban_recv.py
+runtime:  ## Prepare menu bar, CLI, and VBAN dependencies
+	bash server/prepare-runtime.sh "$(CURDIR)/.venv" meeting_bar.py meeting.py vban/vban_send.py vban/vban_recv.py
 
-local-transcriber-runtime:  ## Prepare local server dependencies through custom feed
+local-transcriber-runtime:  ## Prepare local server dependencies
 	bash server/prepare-runtime.sh
 
 meeting-bar-install: runtime  ## Install meeting_bar.py as a launchd agent
@@ -48,6 +52,8 @@ meeting-bar-install: runtime  ## Install meeting_bar.py as a launchd agent
 	-launchctl bootout gui/$$(id -u) ~/Library/LaunchAgents/$(MEETING_BAR_PLIST) 2>/dev/null
 	plutil -replace ProgramArguments -json '["$(CURDIR)/.venv/bin/python", "$(CURDIR)/meeting_bar.py"]' ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
 	plutil -replace WorkingDirectory -string "$(CURDIR)" ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
+	plutil -replace StandardOutPath -string "$$HOME/Library/Logs/meeting-bar.log" ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
+	plutil -replace StandardErrorPath -string "$$HOME/Library/Logs/meeting-bar.log" ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
 	@plutil -remove EnvironmentVariables.UV_CONFIG_FILE ~/Library/LaunchAgents/$(MEETING_BAR_PLIST) 2>/dev/null || true
 	launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
 	@sleep 2
@@ -75,7 +81,7 @@ meeting-bar-remote-transcriber:  ## Configure meeting_bar.py to send recording a
 	@test -f ~/Library/LaunchAgents/$(MEETING_BAR_PLIST) || { echo "Run make meeting-bar-install first"; exit 1; }
 	-launchctl bootout gui/$$(id -u) ~/Library/LaunchAgents/$(MEETING_BAR_PLIST) 2>/dev/null
 	@sleep 1
-	@plutil -replace EnvironmentVariables.TRANSCRIBER_TARGET_HOST -string remote-transcriber ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
+	@plutil -replace EnvironmentVariables.TRANSCRIBER_TARGET_HOST -string "$(TRANSCRIBER_TARGET_HOST)" ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
 	launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/$(MEETING_BAR_PLIST)
 	@sleep 2
 	@launchctl list | grep -q $(MEETING_BAR_LABEL) && echo "meeting-bar restarted" || echo "WARNING: service not loaded"
@@ -96,6 +102,8 @@ local-transcriber-install: local-transcriber-runtime  ## Install the local trans
 	@sleep 1
 	plutil -replace ProgramArguments -json '["$(CURDIR)/server/.venv/bin/python", "$(CURDIR)/server/transcriber.py"]' ~/Library/LaunchAgents/$(LOCAL_TRANSCRIBER_PLIST)
 	plutil -replace WorkingDirectory -string "$(CURDIR)/server" ~/Library/LaunchAgents/$(LOCAL_TRANSCRIBER_PLIST)
+	plutil -replace StandardOutPath -string "$$HOME/Library/Logs/transcriber-local.log" ~/Library/LaunchAgents/$(LOCAL_TRANSCRIBER_PLIST)
+	plutil -replace StandardErrorPath -string "$$HOME/Library/Logs/transcriber-local.log" ~/Library/LaunchAgents/$(LOCAL_TRANSCRIBER_PLIST)
 	@plutil -remove EnvironmentVariables.UV_CONFIG_FILE ~/Library/LaunchAgents/$(LOCAL_TRANSCRIBER_PLIST) 2>/dev/null || true
 	launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/$(LOCAL_TRANSCRIBER_PLIST)
 	@sleep 2
@@ -179,8 +187,8 @@ provision-service:
 	@echo "=== [4/4] launchd service ==="
 	rsync -avz --delete --exclude='recordings/' --exclude='.venv/' server/ $(REMOTE_HOST):$(REMOTE_DIR)/
 	@ssh $(REMOTE_HOST) 'cd $(REMOTE_DIR) && bash prepare-runtime.sh'
-	@scp $(PLIST) $(REMOTE_HOST):~/Library/LaunchAgents/$(PLIST)
-	@ssh $(REMOTE_HOST) 'bash -s' < setup/04-service.sh
+	@ssh $(REMOTE_HOST) 'mkdir -p ~/Library/LaunchAgents; test -f ~/Library/LaunchAgents/$(PLIST)' || scp $(PLIST) $(REMOTE_HOST):~/Library/LaunchAgents/$(PLIST)
+	@ssh $(REMOTE_HOST) 'bash -s -- $(REMOTE_DIR)' < setup/04-service.sh
 
 # ---------------------------------------------------------------------------
 # Deployment

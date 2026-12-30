@@ -1,5 +1,5 @@
 #!/bin/bash
-# 03-whisper.sh — Clone, build, and set up whisper.cpp on remote-transcriber (idempotent)
+# 03-whisper.sh — Clone, build, and set up whisper.cpp on the remote transcriber (idempotent)
 set -euo pipefail
 
 # Ensure brew is in PATH

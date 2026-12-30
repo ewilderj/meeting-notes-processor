@@ -18,8 +18,6 @@
     <dict>
         <key>PATH</key>
         <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
-        <key>WEBHOOK_URL</key>
-        <string>http://webhook.example.com:9876/webhook</string>
     </dict>
 
     <key>RunAtLoad</key>

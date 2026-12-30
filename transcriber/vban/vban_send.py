@@ -21,8 +21,8 @@ speaker labeling.
 
 Usage:
   uv run vban_send.py                              # list devices, then start with defaults
-  uv run vban_send.py -d ZoomAudioDevice -t remote-transcriber   # stream Zoom audio to remote-transcriber
-  uv run vban_send.py -d "BlackHole 2ch" --mic Yeti -t remote-transcriber  # remote on left, mic on right
+  uv run vban_send.py -d ZoomAudioDevice -t transcriber.example.com   # stream Zoom audio to the remote transcriber
+  uv run vban_send.py -d "BlackHole 2ch" --mic Yeti -t transcriber.example.com  # remote on left, mic on right
   uv run vban_send.py --list-devices                # just list available input devices
 
 The VBAN protocol sends PCM audio in UDP packets with a 28-byte header.
@@ -597,9 +597,9 @@ def main():
         epilog="""
 Examples:
   %(prog)s --list-devices
-  %(prog)s -d ZoomAudioDevice -t remote-transcriber
-  %(prog)s -d "BlackHole 2ch" --mic Yeti -t remote-transcriber    # mix app audio + mic
-  %(prog)s -d "Microsoft Teams" -t remote-transcriber -r 48000
+  %(prog)s -d ZoomAudioDevice -t transcriber.example.com
+  %(prog)s -d "BlackHole 2ch" --mic Yeti -t transcriber.example.com    # mix app audio + mic
+  %(prog)s -d "Microsoft Teams" -t transcriber.example.com -r 48000
   %(prog)s -d 9 -t 192.0.2.5 -p 6980
         """,
     )
@@ -621,8 +621,8 @@ Examples:
     )
     parser.add_argument(
         "-t", "--target",
-        default="remote-transcriber",
-        help="Target hostname or IP to send VBAN stream to (default: remote-transcriber)",
+        default="127.0.0.1",
+        help="Target hostname or IP to send VBAN stream to (default: 127.0.0.1)",
     )
     parser.add_argument(
         "-p", "--port",

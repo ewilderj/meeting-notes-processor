@@ -3,3 +3,4 @@ mic_active
 
 __pycache__/
 *.pyc
+Makefile.local

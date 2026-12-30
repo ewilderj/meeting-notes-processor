@@ -288,7 +288,7 @@ The system uses multiple signals to match transcripts with calendar entries:
 | Signal | Source | Weight | Notes |
 |--------|--------|--------|-------|
 | **Time** | Transcript timestamp / file mtime | High | Match within ±2 hours of calendar entry |
-| **Participants** | `:PARTICIPANTS:` property in notes | High | Fuzzy match names (alex → Alex Rivera) |
+| **Participants** | `:PARTICIPANTS:` property in notes | High | Fuzzy match names (Alex → Alex Rivera) |
 | **Subject** | Topic, slug, content keywords | Medium | Semantic similarity with calendar title/description |
 | **Date** | Explicit date in transcript or file | Critical | Must be same day (hard constraint) |
 
@@ -354,7 +354,7 @@ When a calendar match is found, the notes file is updated:
 :PARTICIPANTS: Dana Lee, Alex Rivera
 :TOPIC: Quarterly sales pipeline and marketing alignment
 :SLUG: dana-sales-pipeline
-:CALENDAR_MATCH: alex / Dana
+:CALENDAR_MATCH: Alex / Dana
 :CALENDAR_TIME: 14:35-15:00
 :MEETING_LINK: https://zoom.us/j/123456789
 :END:

@@ -54,9 +54,9 @@ class TestParseCalendarOrg:
         """Should extract meeting titles correctly."""
         entries = run_summarization.parse_calendar_org(EXAMPLE_CALENDAR)
         titles = [e['title'] for e in entries]
-        assert 'alex / Sarah 1:1' in titles
+        assert 'Alex / Sarah 1:1' in titles
         assert 'Engineering Town Hall' in titles
-        assert 'DOCS SLT Sync' in titles
+        assert 'Documentation Planning Sync' in titles
 
     def test_extracts_date(self):
         """Should extract dates in YYYY-MM-DD format."""
@@ -67,7 +67,7 @@ class TestParseCalendarOrg:
     def test_extracts_time_range(self):
         """Should extract start and end times."""
         entries = run_summarization.parse_calendar_org(EXAMPLE_CALENDAR)
-        sarah = next(e for e in entries if e['title'] == 'alex / Sarah 1:1')
+        sarah = next(e for e in entries if e['title'] == 'Alex / Sarah 1:1')
         assert sarah['start_time'] == '09:00'
         assert sarah['end_time'] == '09:30'
 
@@ -81,7 +81,7 @@ class TestParseCalendarOrg:
     def test_extracts_participants(self):
         """Should extract participant names, stripping email addresses."""
         entries = run_summarization.parse_calendar_org(EXAMPLE_CALENDAR)
-        sarah = next(e for e in entries if e['title'] == 'alex / Sarah 1:1')
+        sarah = next(e for e in entries if e['title'] == 'Alex / Sarah 1:1')
         assert 'Sarah Chen' in sarah['participants']
         assert 'Alex Rivera' in sarah['participants']
         # Email should be stripped
@@ -90,7 +90,7 @@ class TestParseCalendarOrg:
     def test_extracts_meeting_links(self):
         """Should extract video call links."""
         entries = run_summarization.parse_calendar_org(EXAMPLE_CALENDAR)
-        sarah = next(e for e in entries if e['title'] == 'alex / Sarah 1:1')
+        sarah = next(e for e in entries if e['title'] == 'Alex / Sarah 1:1')
         assert len(sarah['meeting_links']) == 1
         assert 'teams.microsoft.com' in sarah['meeting_links'][0]
 
@@ -103,7 +103,7 @@ class TestParseCalendarOrg:
     def test_entry_without_meeting_link(self):
         """Entries without meeting links should have empty list."""
         entries = run_summarization.parse_calendar_org(EXAMPLE_CALENDAR)
-        slt = next(e for e in entries if e['title'] == 'DOCS SLT Sync')
+        slt = next(e for e in entries if e['title'] == 'Documentation Planning Sync')
         assert slt['meeting_links'] == []
 
     def test_multiple_participants(self):
@@ -139,14 +139,14 @@ class TestFormatCalendarForPrompt:
 
     def test_formats_timed_entries(self):
         """Should format entries with time ranges and participants."""
-        entries = [{'title': 'alex / Sarah 1:1', 'date': '2026-01-26',
+        entries = [{'title': 'Alex / Sarah 1:1', 'date': '2026-01-26',
                     'start_time': '09:00', 'end_time': '09:30',
                     'participants': ['Sarah Chen', 'Alex Rivera'],
                     'meeting_links': ['https://teams.example.com/abc']}]
         
         result = run_summarization.format_calendar_for_prompt(entries, '2026-01-26')
         
-        assert '1. [09:00-09:30] alex / Sarah 1:1' in result
+        assert '1. [09:00-09:30] Alex / Sarah 1:1' in result
         assert 'Invitees (not confirmed attendees): Sarah Chen, Alex Rivera' in result
         assert 'Meeting link: https://teams.example.com/abc' in result
 
@@ -196,7 +196,7 @@ class TestParseNotesOrgForCalendar:
             f.write("** Q1 Planning Discussion :note:transcribed:\n"
                     "[2026-01-26 Mon 09:00]\n"
                     ":PROPERTIES:\n"
-                    ":PARTICIPANTS: Sarah, alex\n"
+                    ":PARTICIPANTS: Sarah, Alex\n"
                     ":SLUG: q1-planning\n"
                     ":END:\n\nTL;DR: stuff\n")
             f.flush()
@@ -348,7 +348,7 @@ class TestBuildCalendarAwarePromptWithData:
         )
         
         assert 'CALENDAR CONTEXT FOR 2026-01-26' in result
-        assert 'alex / Sarah 1:1' in result
+        assert 'Alex / Sarah 1:1' in result
         assert 'Engineering Town Hall' in result
         assert 'Summarize this transcript.' in result
 
@@ -376,7 +376,7 @@ class TestEnrichWithCalendar:
     """Tests for enrich_with_calendar() with mocked LLM responses."""
 
     def _make_notes_file(self, tmpdir, title="Test Meeting", date="2026-01-26",
-                         time="14:00", participants="Jordan Lee, alex", slug="test-meeting"):
+                         time="14:00", participants="Jordan, Alex", slug="test-meeting"):
         """Helper to create a notes org file."""
         notes_path = os.path.join(tmpdir, f'{date.replace("-", "")}-{slug}.org')
         content = (
@@ -399,9 +399,9 @@ class TestEnrichWithCalendar:
             f.write("Test transcript content.")
         return transcript_path
 
-    def _mock_llm_response(self, matched=True, confidence=0.9, calendar_title="Jordan Lee / alex 1:1",
+    def _mock_llm_response(self, matched=True, confidence=0.9, calendar_title="Jordan / Alex 1:1",
                            calendar_time="14:00-14:30", meeting_link=None,
-                           suggested_title="Jordan Lee / alex 1:1: Test Discussion",
+                           suggested_title="Jordan / Alex 1:1: Test Discussion",
                            suggested_slug="jordan-alex-1-1"):
         """Create a mock subprocess.run result with LLM JSON response."""
         response = {
@@ -435,7 +435,7 @@ class TestEnrichWithCalendar:
             # Read the new file and check enrichment
             with open(new_path) as f:
                 content = f.read()
-            assert ':CALENDAR_MATCH: Jordan Lee / alex 1:1' in content
+            assert ':CALENDAR_MATCH: Jordan / Alex 1:1' in content
             assert ':CALENDAR_TIME: 14:00-14:30' in content
 
     def test_skips_low_confidence_match(self):
@@ -572,7 +572,7 @@ class TestCalendarPipeline:
         result = run_summarization.format_calendar_for_prompt(tuesday, '2026-01-27')
         
         assert 'Company All Hands' in result
-        assert 'Casey Park / alex 1:1' in result
+        assert 'Casey / Alex 1:1' in result
         assert 'Sprint Planning' in result
         # Monday entries should not appear
         assert 'Engineering Town Hall' not in result
@@ -584,11 +584,11 @@ class TestCalendarPipeline:
         one_on_ones = [e for e in monday
                        if len(e['participants']) == 2 and e['start_time']]
         
-        # Should find Sarah 1:1 and Jordan Lee 1:1
+        # Should find Sarah 1:1 and Jordan 1:1
         assert len(one_on_ones) == 2
         titles = {e['title'] for e in one_on_ones}
-        assert 'alex / Sarah 1:1' in titles
-        assert 'Jordan Lee / alex 1:1' in titles
+        assert 'Alex / Sarah 1:1' in titles
+        assert 'Jordan / Alex 1:1' in titles
 
     def test_date_with_no_entries(self):
         """Should produce 'no entries' message for dates without meetings."""

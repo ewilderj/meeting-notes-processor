@@ -1,5 +1,5 @@
 #!/bin/bash
-# 01-homebrew.sh — Install Homebrew on remote-transcriber (idempotent)
+# 01-homebrew.sh — Install Homebrew on the remote transcriber (idempotent)
 set -euo pipefail
 
 echo "--- Checking Homebrew ---"

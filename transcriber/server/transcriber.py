@@ -9,14 +9,14 @@
 # ]
 # ///
 """
-Transcriber — FastAPI server for the local or remote-transcriber transcription host.
+Transcriber — FastAPI server for the local or remote transcription host.
 
 Captures audio via VBAN (UDP) directly to WAV and transcribes via whisper.cpp.
 On completion, POSTs results to meetingnotesd.py with YAML front matter
 containing meeting start/end timestamps.
 
 Run with: uv run transcriber.py
-Config:   Set WEBHOOK_URL to your meetingnotesd endpoint (default: http://localhost:9876/webhook)
+Config:   Set WEBHOOK_URL to send transcripts to a meetingnotesd endpoint.
 
 API:
   GET  /status      — Health check, active recordings, disk space
@@ -97,12 +97,12 @@ WHISPER_TASKPOLICY_BACKGROUND = _env_bool("WHISPER_TASKPOLICY_BACKGROUND", False
 TRANSCRIPTION_IDLE_DELAY_SECONDS = _env_float("TRANSCRIPTION_IDLE_DELAY_SECONDS", 0.0, min_value=0.0)
 TRANSCRIBE_WHILE_RECORDING = _env_bool("TRANSCRIBE_WHILE_RECORDING", True)
 RECORDINGS_DIR = Path(os.getenv("RECORDINGS_DIR", os.path.expanduser("~/transcriber/recordings")))
-WEBHOOK_URL = os.getenv("WEBHOOK_URL", "http://webhook.example.com:9876/webhook")
+WEBHOOK_URL = os.getenv("WEBHOOK_URL", "").strip()
 VBAN_PORT = int(os.getenv("VBAN_PORT", "6980"))  # UDP port for VBAN audio packets
 RECORDING_MAX_AGE_DAYS = int(os.getenv("RECORDING_MAX_AGE_DAYS", "7"))  # Delete recordings older than this
 HOST = os.getenv("TRANSCRIBER_HOST", "0.0.0.0")
 PORT = int(os.getenv("TRANSCRIBER_PORT", "8000"))
-LOCAL_SPEAKER_LABEL = os.getenv("LOCAL_SPEAKER_LABEL", "alex")
+LOCAL_SPEAKER_LABEL = os.getenv("LOCAL_SPEAKER_LABEL", "Local speaker")
 LOCAL_SPEAKER_CHANNEL = int(os.getenv("LOCAL_SPEAKER_CHANNEL", "2"))
 LOCAL_SPEAKER_MIN_DBFS = float(os.getenv("LOCAL_SPEAKER_MIN_DBFS", "-40"))
 LOCAL_SPEAKER_DOMINANCE_DB = float(os.getenv("LOCAL_SPEAKER_DOMINANCE_DB", "4.5"))
@@ -635,7 +635,7 @@ def _strip_timestamps_with_gaps(transcript: str) -> str:
     Converts timestamped whisper output (with tinydiarize speaker turn
     markers) into plain text. Each [SPEAKER_TURN] token is replaced with
     an [S] marker that the downstream LLM uses to distinguish speakers.
-    Explicit speaker labels like [speaker:alex] are preserved.
+    Explicit speaker labels like [speaker:Alex] are preserved.
     """
     lines = transcript.split("\n")
     result: list[str] = []
@@ -720,6 +720,11 @@ async def _transcribe(recording: Recording) -> None:
         # Write cleaned transcript to file
         transcript_path.write_text(transcript_text)
         recording.transcript_path = transcript_path
+
+        if not WEBHOOK_URL:
+            recording.state = RecordingState.COMPLETED
+            logger.info("Transcript saved locally; WEBHOOK_URL is not configured: %s", transcript_path)
+            return
 
         front_matter = _build_transcript_front_matter(recording)
         full_transcript = front_matter + transcript_text

@@ -28,7 +28,7 @@ This guide covers both the **client** (your laptop) and the **server**. The serv
 │  transcriber.py (FastAPI on port 8000):                             │
 │    UDP :6980 ─► VBANCapture ─► WAV file                             │
 │    WAV file ─► whisper.cpp (small.en-tdrz, Metal GPU) ─► transcript │
-│              └► channel analysis ─► [speaker:alex] labels            │
+│              └► channel analysis ─► [speaker:Local speaker] labels            │
 │    transcript ─► POST to meetingnotesd webhook                      │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
@@ -42,45 +42,24 @@ This guide covers both the **client** (your laptop) and the **server**. The serv
 
 ## Prerequisites
 
-### Installation-only custom feed package access
+### Preparing runtime environments
 
-All LaunchAgent templates execute persistent `.venv/bin/python` interpreters
-directly. No uv sync, package download, or Azure authentication occurs at startup
-or when the menu bar launches the VBAN sender. Install GitHub CLI, the `gh custom feed`
-extension, Azure CLI >=2.54, and uv on each host used to **prepare/update**
-environments, then sign in:
+Install uv before preparing the runtimes. LaunchAgents execute the prepared
+`.venv/bin/python` directly and do not resolve packages at startup.
 
 ```bash
-az login --tenant YOUR_TENANT_ID --allow-no-subscriptions
-gh custom feed doctor --auth
 # From transcriber/ on the laptop:
 make runtime                    # menu bar, meeting CLI, and VBAN dependencies
 make local-transcriber-runtime  # local FastAPI server
-# On remote-transcriber, after deploying server/:
+# On the remote transcriber, after copying server/:
 cd ~/transcriber
 bash prepare-runtime.sh
 ```
 
-Preparation reads the scripts' PEP 723 dependencies and installs them through
-`uv pip install` with custom feed as the sole default index. The menu bar and
-VBAN sender share `transcriber/.venv`; the server uses `server/.venv` locally
-or `~/transcriber/.venv` on remote-transcriber. Customize the plist's absolute interpreter
-path when relocating code. Dependencies persist across reboot and Azure session
-expiry. Never store custom feed tokens in plists.
-
-`service-configs/uv-custom feed.toml` and the independently deployed `server/uv-custom feed.toml`
-must retain matching index definitions. Ordinary CLI and CI runs do not
-auto-discover these files. `UV_OFFLINE=true make runtime` can prepare from cached
-custom feed packages, but fails if any dependency is missing. The obsolete VBAN receiver
-needs its own script added to the preparation requirements if used separately.
-There is no project `uv.lock` to regenerate.
-
-Updating these source templates does not update installed LaunchAgents.
-Restart targets reload the installed plist, not the repository template; apply
-the reviewed plist changes separately when ready. Provisioning does not install
-custom feed or establish Azure login automatically. Installation targets prepare their
-environments before loading a service; `make deploy` prepares the remote-transcriber server
-before restarting it and excludes `.venv/` from rsync deletion.
+The installer reads PEP 723 script metadata and uses your normal uv configuration.
+Use `UV_OFFLINE=true` to install from cache only. Restart targets reload the
+installed LaunchAgent, not the repository template. Set `WEBHOOK_URL` in the
+installed transcriber plist to enable delivery; with no URL, transcripts stay local.
 
 | Item | Where | Purpose |
 | --- | --- | --- |
@@ -94,7 +73,7 @@ before restarting it and excludes `.venv/` from rsync deletion.
 
 ---
 
-## Part 1: Server Setup (remote-transcriber)
+## Part 1: Server Setup (Remote Transcriber)
 
 The server runs the transcriber service — whisper.cpp for speech-to-text, listening for VBAN audio packets from your laptop.
 
@@ -162,7 +141,7 @@ Environment variables (set in `com.transcriber.plist`):
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `WEBHOOK_URL` | `http://webhook.example.com:9876/webhook` | Where to POST transcripts |
+| `WEBHOOK_URL` | unset | Configure in the local launchd plist to enable delivery |
 | `VBAN_PORT` | `6980` | UDP port for VBAN audio |
 | `WHISPER_CLI` | `~/whisper.cpp/build/bin/whisper-cli` | Path to whisper binary |
 | `WHISPER_MODEL` | `~/whisper.cpp/models/ggml-small.en-tdrz.bin` | Whisper model file |
@@ -174,7 +153,7 @@ Environment variables (set in `com.transcriber.plist`):
 | `WHISPER_TASKPOLICY_BACKGROUND` | `false` | Run Whisper with `taskpolicy -b` on macOS |
 | `TRANSCRIBE_WHILE_RECORDING` | `true` | If `false`, queued transcription waits while a new recording is active |
 | `TRANSCRIPTION_IDLE_DELAY_SECONDS` | `0` | Quiet window before transcription starts |
-| `LOCAL_SPEAKER_LABEL` | `alex` | Label emitted for the local mic channel |
+| `LOCAL_SPEAKER_LABEL` | `Local speaker` | Label emitted for the local mic channel |
 | `LOCAL_SPEAKER_CHANNEL` | `2` | 1-based local mic channel in stereo captures |
 | `LOCAL_SPEAKER_MIN_DBFS` | `-40` | Minimum mic level to label a segment |
 | `LOCAL_SPEAKER_DOMINANCE_DB` | `4.5` | Required dB lead over the other channel |
@@ -288,14 +267,14 @@ make meeting-bar-local
 Switch back to remote-transcriber at any time:
 
 ```bash
-make meeting-bar-remote-transcriber
+make meeting-bar-remote-transcriber TRANSCRIBER_TARGET_HOST=transcriber.example.com
 ```
 
 The underlying configuration knob is `TRANSCRIBER_TARGET_HOST`. The menu bar derives both defaults from it:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `TRANSCRIBER_TARGET_HOST` | `remote-transcriber` | Host for both HTTP API and VBAN |
+| `TRANSCRIBER_TARGET_HOST` | `127.0.0.1` | Host for both HTTP API and VBAN |
 | `TRANSCRIBER_URL` | `http://$TRANSCRIBER_TARGET_HOST:8000` | Optional HTTP API override |
 | `PILOT_HOST` | `$TRANSCRIBER_TARGET_HOST` | Legacy VBAN target override |
 | `AUDIOMXD_END_QUERY_TTL_SECONDS` | `15` | Cache expensive Teams/Edge audiomxd log queries during end detection only; start detection still checks every poll |
@@ -417,7 +396,7 @@ Features:
 
 - **Auto-detection**: Automatically starts recording when Zoom or Teams meetings begin, and stops when they end
 - **Manual control**: Click Start Recording… / Stop Recording from the menu
-- **remote-transcriber status**: Shows connection status with the transcription server
+- **Remote Transcriber status**: Shows connection status with the transcription server
 - **Toggle auto-detect**: Disable/enable automatic meeting detection via checkbox
 
 The app detects meetings by:
@@ -435,7 +414,7 @@ make build
 ```
 
 **Tip**: The installed LaunchAgent runs the prepared Python environment on login;
-it does not need a fresh Azure session.
+it does not run uv at startup.
 
 ### Option B: Manual CLI Commands
 
@@ -486,7 +465,7 @@ cd transcriber
 make build           # Compile mic_active Swift binary (Teams detection)
 
 # Daily operations: remote-transcriber
-make status          # remote-transcriber transcriber health check
+make status          # Remote Transcriber transcriber health check
 make logs            # Tail remote-transcriber transcriber logs
 
 # Daily operations: local transcriber
@@ -552,7 +531,7 @@ ssh user@remote-transcriber "launchctl list | grep transcriber"
 ### Transcription quality issues
 
 - whisper.cpp with `small.en-tdrz` is the intended configuration because it emits tinydiarize speaker-turn markers
-- In dual-input mode, the laptop sends remote audio on the left channel and the local mic on the right channel so the transcriber can emit `[speaker:alex]` labels for high-confidence local speech
+- In dual-input mode, the laptop sends remote audio on the left channel and the local mic on the right channel so the transcriber can emit `[speaker:Local speaker]` labels for high-confidence local speech
 - Very short recordings (< 3s) may produce empty output
 - Check WAV quality: `ssh user@remote-transcriber "python3 -c \"import wave; w=wave.open('<path>'); print(f'{w.getframerate()}Hz {w.getnframes()/w.getframerate():.1f}s')\""`
 
@@ -602,7 +581,7 @@ When using remote-transcriber, the laptop and remote-transcriber communicate ove
 | `/tmp/meeting-vban-sender.pid` | VBAN sender PID file |
 | `/tmp/meeting-bar.log` | Menu bar app log |
 
-### remote-transcriber (Server)
+### Remote Transcriber (Server)
 
 | File | Purpose |
 | --- | --- |

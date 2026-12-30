@@ -77,7 +77,7 @@ decisions made, and important context. Do not include timestamps or citations.
 ```
 
 Example title formats:
-- `** [DOCS] Product Shaping: Auto Model Selection Strategy :note:workiq:`
+- `** Product Planning: Reporting Dashboard :note:workiq:`
 - `** Documentation Monthly Update :note:workiq:`
 - `** 1:1 with Casey Park :note:workiq:`
 

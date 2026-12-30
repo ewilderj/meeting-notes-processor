@@ -551,19 +551,19 @@ class TestBuildCalendarAwarePrompt:
         """Should include calendar context section with the meeting date."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context=''
         )
         
         assert 'CALENDAR CONTEXT FOR 2026-01-26' in result
-        assert '1. [15:00-15:30] alex / Joe' in result
+        assert '1. [15:00-15:30] Alex / Joe' in result
 
     def test_includes_participant_identification_strategy(self):
         """Should include guidance about correcting participant identification."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context=''
         )
@@ -576,19 +576,19 @@ class TestBuildCalendarAwarePrompt:
         """Should include guidance about slug naming for 1:1 meetings."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context=''
         )
         
         # Should include 1:1 slug format guidance
-        assert '1-1' in result or 'firstname-alex' in result.lower()
+        assert 'firstname-othername-1-1' in result
 
     def test_includes_calendar_metadata_guidance(self):
         """Should include guidance about adding calendar metadata properties."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context=''
         )
@@ -600,7 +600,7 @@ class TestBuildCalendarAwarePrompt:
         """Should prepend calendar instructions before the base prompt."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context=''
         )
@@ -614,7 +614,7 @@ class TestBuildCalendarAwarePrompt:
         """Should include notes context in the prompt when provided."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context='Past meeting with Joe discussed project updates'
         )
@@ -622,16 +622,16 @@ class TestBuildCalendarAwarePrompt:
         assert 'Past meeting with Joe discussed project updates' in result
 
     def test_distinguishes_generic_and_explicit_speaker_markers(self):
-        """Should explain that [S] is generic while [speaker:alex] is trusted."""
+        """Should explain that [S] is generic while explicit speaker labels are trusted."""
         result = run_summarization.build_calendar_aware_prompt(
             base_prompt='Test prompt',
-            calendar_text='1. [15:00-15:30] alex / Joe',
+            calendar_text='1. [15:00-15:30] Alex / Joe',
             meeting_date='2026-01-26',
             notes_context=''
         )
 
         assert '`[S]`' in result
-        assert '`[speaker:alex]`' in result
+        assert '`[speaker:Local speaker]`' in result
 
 
 class TestCaptureModeGuidance:

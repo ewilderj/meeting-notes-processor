@@ -55,7 +55,7 @@ from PyObjCTools.AppHelper import callAfter
 # Configuration
 # ---------------------------------------------------------------------------
 
-TRANSCRIBER_TARGET_HOST = os.getenv("TRANSCRIBER_TARGET_HOST", "remote-transcriber")
+TRANSCRIBER_TARGET_HOST = os.getenv("TRANSCRIBER_TARGET_HOST", "127.0.0.1")
 TRANSCRIBER_URL = os.getenv("TRANSCRIBER_URL", f"http://{TRANSCRIBER_TARGET_HOST}:8000")
 VBAN_TARGET_HOST = os.getenv("PILOT_HOST", TRANSCRIBER_TARGET_HOST)
 VBAN_PORT = int(os.getenv("VBAN_PORT", "6980"))
@@ -862,7 +862,7 @@ class MeetingBarApp(rumps.App):
             self._snooze_item.hidden = reminder is None or recording or busy
             self._not_attending_item.hidden = reminder is None or recording or busy
 
-            # remote-transcriber status
+            # Transcriber status
             self._transcriber_item.title = transcriber
         except Exception as e:
             logger.error(f"_apply_ui_state error: {e}", exc_info=True)

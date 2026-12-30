@@ -91,6 +91,30 @@ def test_vban_capture_tracks_pcm_peak(tmp_path):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("webhook_url", ["", "http://example.com/webhook"])
+async def test_transcribe_sends_only_when_configured(tmp_path, monkeypatch, webhook_url):
+    recording = _make_recording(tmp_path=tmp_path)
+    whisper = mock.Mock(returncode=0)
+    whisper.communicate = mock.AsyncMock(return_value=(b"Example transcript", b""))
+    post = mock.AsyncMock(return_value=mock.Mock(status_code=200))
+    client = mock.MagicMock()
+    client.__aenter__.return_value.post = post
+    monkeypatch.setattr(transcriber, "WEBHOOK_URL", webhook_url)
+    monkeypatch.setattr(transcriber.asyncio, "create_subprocess_exec", mock.AsyncMock(return_value=whisper))
+    monkeypatch.setattr(transcriber.httpx, "AsyncClient", mock.Mock(return_value=client))
+
+    await transcriber._transcribe(recording)
+
+    assert recording.state == transcriber.RecordingState.COMPLETED
+    assert recording.transcript_path.read_text() == "Example transcript"
+    assert recording.webhook_sent is bool(webhook_url)
+    if webhook_url:
+        assert post.await_args.args == (webhook_url,)
+    else:
+        post.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_stop_rejects_digital_silence(tmp_path):
     recording = _make_recording(tmp_path=tmp_path)
     recording.audio_path.write_bytes(b"\0" * 2000)
@@ -595,7 +619,7 @@ class TestRemoveHallucinatedLines:
         assert result == transcript
 
     def test_realistic_casey_handover_pattern(self):
-        """Simulates the actual Casey Park--alex-handover hallucination pattern."""
+        """Simulates the actual Casey--Alex-handover hallucination pattern."""
         real_start = [
             "[00:00:30.000 --> 00:00:36.000]   Oh, hello.",
             "[00:00:36.000 --> 00:00:42.340]   Do you mind if I take four minutes?",
@@ -727,14 +751,14 @@ class TestAnnotateLocalSpeakerSegments:
             "[00:00:01.000 --> 00:00:02.000]   [SPEAKER_TURN] Reply from the other side."
         )
 
-        monkeypatch.setattr(transcriber, "LOCAL_SPEAKER_LABEL", "alex")
+        monkeypatch.setattr(transcriber, "LOCAL_SPEAKER_LABEL", "Alex")
         monkeypatch.setattr(transcriber, "LOCAL_SPEAKER_CHANNEL", 2)
         monkeypatch.setattr(transcriber, "LOCAL_SPEAKER_MIN_DBFS", -40.0)
         monkeypatch.setattr(transcriber, "LOCAL_SPEAKER_DOMINANCE_DB", 6.0)
 
         annotated = transcriber._annotate_local_speaker_segments(transcript, audio_path)
 
-        assert "[speaker:alex] Opening thought." in annotated
+        assert "[speaker:Alex] Opening thought." in annotated
         assert "[SPEAKER_TURN] Reply from the other side." in annotated
 
     def test_leaves_mono_audio_unmodified(self, tmp_path):
@@ -752,13 +776,13 @@ class TestAnnotateLocalSpeakerSegments:
 
     def test_strip_preserves_explicit_speaker_labels(self):
         transcript = (
-            "[00:00:00.000 --> 00:00:05.000]   [speaker:alex] Hello there.\n"
+            "[00:00:00.000 --> 00:00:05.000]   [speaker:Alex] Hello there.\n"
             "[00:00:05.000 --> 00:00:10.000]   [SPEAKER_TURN] Sounds good."
         )
 
         stripped = transcriber._strip_timestamps_with_gaps(transcript)
 
-        assert stripped == "[speaker:alex] Hello there.\n[S] Sounds good."
+        assert stripped == "[speaker:Alex] Hello there.\n[S] Sounds good."
 
 
 if __name__ == "__main__":

@@ -130,7 +130,7 @@ when the transcript provides supporting evidence.
 ## Participant Identification
 
 - Generic `[S]` markers indicate speaker changes, not identity. Explicit labels
-  like `[speaker:alex]` are stronger identity hints than ordinary ASR guesses.
+  like `[speaker:Local speaker]` are stronger identity hints than ordinary ASR guesses.
 - Calendar invitees help resolve identities, but an invitation does not prove attendance.
   Include only participants supported by the conversation; do not copy the invite list.
 - Match by recording time and conversation, not calendar order. For overlapping
@@ -142,7 +142,7 @@ when the transcript provides supporting evidence.
 
 ## Naming and Metadata
 
-- For identified 1:1s with alex, use "firstname-alex-1-1" slugs. For small groups,
+- For identified 1:1s, use `firstname-othername-1-1` slugs. For small groups,
   use key names; for large meetings, use the meeting type.
 - Use the matched calendar title in the note heading; retain discussion topics
   in the topic property and summary.
@@ -175,7 +175,7 @@ therefore appear in the same mono acoustic recording.
 - Diarization may split one person into several apparent speakers. Reconcile
   adjacent and recurring fragments using conversational continuity, vocabulary,
   self-reference, direct address, and calendar participants.
-- The louder/nearer voice is often alex, but volume alone is not enough to assign
+- The louder/nearer voice may be the local speaker, but volume alone is not enough to assign
   identity. Use calendar and conversational evidence as the authority.
 - Do not create duplicate participants merely because the diarizer oversplit a
   voice. Prefer the smallest participant set consistent with the conversation.
@@ -668,9 +668,8 @@ def gather_recent_notes_context(notes_dir: str, limit: int = 30) -> str:
                 continue
             
             participants = [p.strip() for p in participants_match.group(1).split(',')]
-            # Filter to non-alex participants in 1:1s
-            other_participants = [p for p in participants 
-                                  if 'alex' not in p.lower() and p.strip()]
+            owner = os.environ.get("MEETING_OWNER_NAME", "").strip().casefold()
+            other_participants = [p for p in participants if p and not (owner and owner in p.casefold())]
             
             # Extract topic
             topic_match = re.search(r':TOPIC:\s*(.+?)(?:\n|$)', content)
@@ -842,8 +841,8 @@ The PARTICIPANTS field is your PRIMARY matching signal. Follow this decision tre
 
 ### Step 1: Check for participant name matches
 Look at each calendar entry's participants and check if the detected participants match:
-- Handle name variations: "Casey Park" = "Casey Park" = "Casey Park", "Jordan Lee" = "Jordan Lee", etc.
-- Calendar titles like "Sam Lee / example-user" mean participants are Sam Lee and alex
+- Match name variations only when supported by participant or calendar evidence.
+- A calendar title formatted "Name / Name" typically lists the two participants.
 - Calendar format is usually "username / username" for 1:1s
 
 ### Step 2: Decide based on participant matching
@@ -855,13 +854,13 @@ Look at each calendar entry's participants and check if the detected participant
 
 **IF participants DON'T match any calendar entry but we have a time-proximate entry:**
 - The transcript MAY have misidentified participants
-- Common transcription errors: hearing "Kim" when speaker said "DOCS", mishearing names
+- Allow for common transcription errors such as misheard names.
 - In this case, use the calendar entry to CORRECT the participant identification
 - Lower confidence (70-80%) since we're correcting a potential error
 
-**IF {participant_count} participants detected (one being alex) = 2:**
+**IF {participant_count} participants detected = 2:**
 - This is almost certainly a 1:1 meeting
-- STRONGLY PREFER matching to a 1:1 calendar entry (format: "name / example-user 1:1")
+- STRONGLY PREFER a 1:1 calendar entry with the same participants.
 - Do NOT match to team syncs, SLT meetings, or group meetings just because topics overlap
 
 ### Step 3: Time as tiebreaker
@@ -870,8 +869,7 @@ Look at each calendar entry's participants and check if the detected participant
 - Time is NOT a reason to override a clear participant match
 
 ### What NOT to do:
-- DON'T match based on topic similarity alone - alex discusses similar TPM topics in many meetings
-- DON'T match to "DOCS SLT Sync" just because DOCS was discussed - check WHO was in the meeting
+- DON'T match based on topic similarity alone; verify who was in the meeting.
 - DON'T let meeting title keywords override participant matching
 
 ## Response format (output ONLY this JSON, no other text):
@@ -888,12 +886,12 @@ Look at each calendar entry's participants and check if the detected participant
 }}
 
 ## Slug guidelines:
-- For 1:1 meetings: "firstname-alex-1-1" (e.g., "casey-alex-1-1", "jordan-alex-1-1")
-- For small groups (3-4): include key names (e.g., "casey-brian-alex-tpm")
+- For 1:1 meetings: include both participants' first names, e.g. "casey-alex-1-1".
+- For small groups (3-4): include key names and the topic, e.g. "casey-sam-alex-planning".
 - For large meetings (5+): use meeting type, NOT names (e.g., "engineering-town-hall")
 
 ## Title guidelines:
-- For 1:1s: "Name / alex 1:1: Topic Summary" - ALWAYS preserve the original topic
+- For 1:1s: "Name / Name 1:1: Topic Summary" - ALWAYS preserve the original topic
 - For groups: keep the descriptive title from the notes
 
 Output ONLY the JSON object, nothing else."""

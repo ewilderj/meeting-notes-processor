@@ -19,7 +19,7 @@
         <key>PATH</key>
         <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
         <key>TRANSCRIBER_TARGET_HOST</key>
-        <string>remote-transcriber</string>
+        <string>127.0.0.1</string>
         <key>AUDIOMXD_END_QUERY_TTL_SECONDS</key>
         <string>15</string>
     </dict>

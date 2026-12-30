@@ -37,7 +37,7 @@ def test_sender_uses_running_interpreter_without_package_resolution(tmp_path, mo
         args = popen.call_args.args[0]
         assert args[:2] == [sys.executable, str(module.VBAN_SEND_SCRIPT)]
         assert args[-2:] == ["--mic", "Mic"]
-        assert "uv" not in args and "custom feed" not in args
+        assert "uv" not in args
 
 
 class _FakeCompletedProcess:
@@ -47,15 +47,15 @@ class _FakeCompletedProcess:
         self.stderr = stderr
 
 
-def test_default_transcriber_target_is_pilot(monkeypatch):
-    """remote-transcriber remains the default HTTP and VBAN target."""
+def test_default_transcriber_target_is_local(monkeypatch):
+    """The loopback address is the default HTTP and VBAN target."""
     monkeypatch.delenv("TRANSCRIBER_TARGET_HOST", raising=False)
     monkeypatch.delenv("TRANSCRIBER_URL", raising=False)
     monkeypatch.delenv("PILOT_HOST", raising=False)
     reloaded = importlib.reload(meeting_bar)
     try:
-        assert reloaded.TRANSCRIBER_URL == "http://remote-transcriber:8000"
-        assert reloaded.VBAN_TARGET_HOST == "remote-transcriber"
+        assert reloaded.TRANSCRIBER_URL == "http://127.0.0.1:8000"
+        assert reloaded.VBAN_TARGET_HOST == "127.0.0.1"
     finally:
         importlib.reload(meeting_bar)
 
@@ -76,12 +76,12 @@ def test_transcriber_target_host_configures_url_and_vban(monkeypatch):
 def test_legacy_overrides_still_work(monkeypatch):
     """Existing TRANSCRIBER_URL/PILOT_HOST launchd config remains compatible."""
     monkeypatch.setenv("TRANSCRIBER_TARGET_HOST", "127.0.0.1")
-    monkeypatch.setenv("TRANSCRIBER_URL", "http://remote-transcriber:8000")
-    monkeypatch.setenv("PILOT_HOST", "remote-transcriber")
+    monkeypatch.setenv("TRANSCRIBER_URL", "http://transcriber.example.com:8000")
+    monkeypatch.setenv("PILOT_HOST", "transcriber.example.com")
     reloaded = importlib.reload(meeting_bar)
     try:
-        assert reloaded.TRANSCRIBER_URL == "http://remote-transcriber:8000"
-        assert reloaded.VBAN_TARGET_HOST == "remote-transcriber"
+        assert reloaded.TRANSCRIBER_URL == "http://transcriber.example.com:8000"
+        assert reloaded.VBAN_TARGET_HOST == "transcriber.example.com"
     finally:
         importlib.reload(meeting_bar)
 

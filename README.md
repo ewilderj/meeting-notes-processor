@@ -123,17 +123,12 @@ This separation keeps your notes history clean and lets you update the processor
   - **Google Gemini CLI**: `npm install` (included in package.json)
     - Requires Google AI API key or interactive authentication
 
-Services run prepared virtual environments directly, without uv sync or Azure
-authentication at runtime. Run `make runtime` before installing/updating the
-webhook; see the [transcriber guide](transcriber/SETUP.md#installation-only-custom feed-package-access)
-for menu bar and transcription server preparation. These installation steps use
-custom feed (custom feed); ordinary CLI commands and the GitHub Actions
-workflow template retain their existing package index configuration.
-See [service setup](service-configs/README.md#macos-launchd) for authentication
-and launchd prerequisites. Migrating CI to custom feed separately requires a CI identity,
-not an employee's local Azure login. The standard `uv run run_summarization.py`
-standalone configuration is translated to the daemon's prepared Python
-interpreter, so existing configurations do not trigger uv at runtime.
+Installed services run from prepared virtual environments and do not resolve packages at startup. Run `make runtime` before installing or updating the webhook. See the [service setup](service-configs/README.md#macos-launchd) and [transcriber guide](transcriber/SETUP.md#preparing-runtime-environments).
+
+Set `MEETING_OWNER_NAME` to your name as it appears in note participant lists
+to exclude yourself from the summarizer's recent 1:1 participant hints. Keep
+machine-specific setup or agent instructions in a local `AGENTS.local.md`, and
+deployment hosts in a gitignored `Makefile.local` (for example `REMOTE_HOST := user@host`).
 
 ---
 
@@ -586,15 +581,15 @@ When a transcript matches a calendar entry, these properties are added:
 
 ```org
 :PROPERTIES:
-:PARTICIPANTS: Jordan Lee, alex
+:PARTICIPANTS: Jordan, Alex
 :SLUG: jordan-alex-1-1
-:CALENDAR_MATCH: Jordan Lee / alex 1:1
+:CALENDAR_MATCH: Jordan / Alex 1:1
 :CALENDAR_TIME: 14:00-14:30
 :MEETING_LINK: https://teams.microsoft.com/l/meetup-join/abc123
 :END:
 ```
 
-For 1:1 meetings, the slug is automatically formatted as `firstname-alex-1-1`.
+For 1:1 meetings, the slug is automatically formatted as `firstname-othername-1-1`.
 
 ---
 
@@ -693,7 +688,7 @@ Each transcript produces two files:
 ** Q1 Planning Discussion :note:transcribed:
 [2025-12-30 Mon 14:00]
 :PROPERTIES:
-:PARTICIPANTS: Sarah, alex
+:PARTICIPANTS: Sarah, Alex
 :TOPIC: Q1 Planning
 :SLUG: q1-planning
 :END:
@@ -701,7 +696,7 @@ Each transcript produces two files:
 TL;DR: Agreed on product roadmap priorities and hiring plan for Q1.
 
 *** Actions
-- [ ] alex: Draft product roadmap by Friday
+- [ ] Alex: Draft product roadmap by Friday
 - [ ] Sarah: Schedule candidate interviews
 
 *** Open Questions
@@ -813,11 +808,11 @@ Generate meeting notes for meetings you missed by querying Microsoft 365 Copilot
 
 **Example:**
 ```
-You: "Generate notes for the DOCS SLT Monthly Planning Review on 2026-02-04"
+You: "Generate notes for the Documentation Planning Review on 2026-02-04"
 
 Copilot:
 - Queries WorkIQ for that meeting
-- Creates ~/git/meeting-notes/notes/20260204-cip-slt-monthly-planning.org
+- Creates ~/git/meeting-notes/notes/20260204-documentation-planning.org
 - Commits and pushes automatically
 ```
 

@@ -1,7 +1,7 @@
 #!/bin/bash
-# 02-dependencies.sh — Install ffmpeg and uv on remote-transcriber (idempotent)
+# 02-dependencies.sh — Install ffmpeg and uv on the remote transcriber (idempotent)
 #
-# Note: BlackHole 2ch is no longer required on remote-transcriber — the transcriber
+# Note: BlackHole 2ch is no longer required on the remote transcriber — the transcriber
 # captures VBAN audio packets directly via UDP, bypassing BlackHole and ffmpeg
 # for recording. ffmpeg is kept as a general-purpose audio utility.
 set -euo pipefail

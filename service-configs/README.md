@@ -5,28 +5,11 @@ This directory contains configuration files to run the webhook daemon as a prope
 ## macOS (launchd)
 
 LaunchAgents execute a persistent virtual environment's Python directly.
-They do not run uv, resolve packages, or acquire Azure credentials at startup.
-Before installing or updating services, run `make runtime` from the repository
-root. It installs the webhook and summarizer dependencies from PEP 723 metadata
-through `uv pip install` into `.venv`, using the custom feed-only configuration
-in `service-configs/uv-custom feed.toml`. Ordinary CLI and CI runs do not auto-discover
-this configuration and retain their existing index behavior.
-
-Before installing, install the `gh custom feed` extension and Azure CLI >=2.54, sign in
-to Azure as the user preparing the runtime:
-
-```bash
-az login --tenant YOUR_TENANT_ID --allow-no-subscriptions
-gh custom feed doctor --auth
-# From the repository root; this verifies actual feed access:
-make runtime
-```
-
-`doctor --auth` checks token acquisition, not feed authorization. Azure sessions
-can expire, but this affects installation/update only, not a prepared service's
-next reboot. Never put custom feed tokens in plists. `UV_OFFLINE=true make runtime` can
-prepare an environment from cached custom feed packages without authentication; missing
-packages cause an explicit failure, never a fallback to a public index.
+Run `make runtime` from the repository root before installing or updating the
+service. It installs dependencies from PEP 723 metadata into `.venv` using uv.
+If you use a custom package index, configure uv in the installation environment
+rather than changing the service template. Use `UV_OFFLINE=true make runtime`
+to install from cache only.
 There is no project `uv.lock`: scripts declare their own PEP 723 dependencies.
 The standard standalone summarizer command is launched with the daemon's own
 Python interpreter; custom hook/processing commands remain your responsibility.
@@ -75,7 +58,7 @@ Python interpreter; custom hook/processing commands remain your responsibility.
 ## Linux (systemd)
 
 Run `make runtime` before installing/updating the unit. Like the LaunchAgent, it
-executes `.venv/bin/python` directly; Azure authentication is installation-only.
+executes `.venv/bin/python` directly; package resolution happens only at installation.
 
 1. **Edit the service file** to set correct paths:
    ```bash

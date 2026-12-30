@@ -5,6 +5,7 @@ set -euo pipefail
 SERVICE_LABEL="com.transcriber"
 PLIST_SRC="$HOME/Library/LaunchAgents/${SERVICE_LABEL}.plist"
 LOG_FILE="$HOME/Library/Logs/transcriber.log"
+RUNTIME_DIR="${1:-$HOME/transcriber}"
 
 echo "--- Setting up transcriber service ---"
 
@@ -23,13 +24,16 @@ mkdir -p "$(dirname "$LOG_FILE")"
 touch "$LOG_FILE"
 
 # Ensure recordings directory exists
-mkdir -p "$HOME/transcriber/recordings"
+mkdir -p "$RUNTIME_DIR/recordings"
 
-if [ ! -x "$HOME/transcriber/.venv/bin/python" ]; then
-    echo "ERROR: prepare the runtime with bash ~/transcriber/prepare-runtime.sh first" >&2
+if [ ! -x "$RUNTIME_DIR/.venv/bin/python" ]; then
+    echo "ERROR: prepare the runtime with $RUNTIME_DIR/prepare-runtime.sh first" >&2
     exit 1
 fi
-plutil -replace ProgramArguments -json "[\"$HOME/transcriber/.venv/bin/python\", \"$HOME/transcriber/transcriber.py\"]" "$PLIST_SRC"
+plutil -replace ProgramArguments -json "[\"$RUNTIME_DIR/.venv/bin/python\", \"$RUNTIME_DIR/transcriber.py\"]" "$PLIST_SRC"
+plutil -replace WorkingDirectory -string "$RUNTIME_DIR" "$PLIST_SRC"
+plutil -replace StandardOutPath -string "$LOG_FILE" "$PLIST_SRC"
+plutil -replace StandardErrorPath -string "$LOG_FILE" "$PLIST_SRC"
 
 # Unload old service if loaded
 if launchctl list 2>/dev/null | grep -q "$SERVICE_LABEL"; then
