@@ -129,6 +129,7 @@ Set `MEETING_OWNER_NAME` to your name as it appears in note participant lists
 to exclude yourself from the summarizer's recent 1:1 participant hints. Keep
 machine-specific setup or agent instructions in a local `AGENTS.local.md`, and
 deployment hosts in a gitignored `Makefile.local` (for example `REMOTE_HOST := user@host`).
+Contributors should run `make check-public` before committing; see `AGENTS.md`.
 
 ---
 

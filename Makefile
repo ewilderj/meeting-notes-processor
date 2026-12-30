@@ -13,7 +13,7 @@ REMOTE_HOST ?= user@webhook.example.com
 REMOTE_DIR ?= ~/git/meeting-notes-processor
 SERVICE := meetingnotes-webhook
 
-.PHONY: deploy status logs restart ssh push pull runtime
+.PHONY: deploy status logs restart ssh push pull runtime check-public
 
 # ---------------------------------------------------------------------------
 # Deployment
@@ -30,6 +30,9 @@ pull:  ## Pull latest code on webhook.example.com
 
 runtime:  ## Install webhook and summarizer dependencies before starting services
 	bash transcriber/server/prepare-runtime.sh "$(CURDIR)/.venv" meetingnotesd.py run_summarization.py
+
+check-public:  ## Scan for private or setup-specific details before committing
+	@bash scripts/check-public.sh
 
 # ---------------------------------------------------------------------------
 # Service management (requires sudo — will prompt for password)

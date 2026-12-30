@@ -2,6 +2,31 @@
 
 This document contains instructions for AI agents working on this project.
 
+## Public Repository: Keep Private Details Out
+
+This repository is **public**. Never commit, or put in commit messages, anything
+specific to a maintainer's setup or employer:
+
+- Hostnames, IP addresses, usernames, home-directory paths or real email addresses
+- Tenant, client or subscription IDs, private package feeds or registry URLs,
+  internal tool names and their sign-in steps
+- Real people's names, team names, meeting titles or calendar entries
+  (use fictional names and `example.com`)
+- Credentials of any kind
+
+Put setup-specific information in gitignored local files instead:
+
+- `AGENTS.local.md` — machine-specific agent notes. **If it exists, read it
+  before working.** Its contents must never be copied into tracked files.
+- `Makefile.local` (root and `transcriber/`) — deploy hosts and runtime overrides,
+  e.g. `REMOTE_HOST := user@host`, or `export RUNTIME_UV := <wrapper> uv` and
+  `export UV_CONFIG_FILE := <path>` to install dependencies through a private feed.
+- `.public-denylist` — private terms (one extended regex per line) that
+  `make check-public` must never find.
+- `config.yaml` and environment variables for runtime values.
+
+**Run `make check-public` before every commit** and fix anything it reports.
+
 ## Repository Architecture
 
 This project supports **two deployment models**:
@@ -129,7 +154,7 @@ Restart requires sudo (will prompt for password via interactive SSH).
 3. Test with `uv run <script>`
 4. For separated repos: Test with `uv run run_summarization.py --workspace ../meeting-notes`
 5. Run tests: `uv run --with pytest --with pyyaml pytest tests/`
-6. Commit and push changes
+6. Run `make check-public`, then commit and push changes
 7. Deploy: `make deploy`
 
 ## GitHub Actions
@@ -167,7 +192,8 @@ but copilot also needs read, glob, and shell permissions.
 
 ## Project Structure
 
-- `Makefile` - Deployment targets for webhook.example.com (deploy, status, logs, restart)
+- `Makefile` - Deployment targets (deploy, status, logs, restart), `runtime` and `check-public`
+- `scripts/check-public.sh` - Pre-commit scan for private or setup-specific details
 - `docs/PRD.md` - Product Requirements Document with design decisions and rationale
 - `docs/MISC.md` - Miscellaneous notes and ideas
 - `service-configs/` - systemd and launchd configurations for running as a system service

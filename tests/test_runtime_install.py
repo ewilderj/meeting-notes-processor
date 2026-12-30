@@ -48,6 +48,34 @@ def test_runtime_preparation_uses_script_metadata_and_persistent_python(tmp_path
     ]
 
 
+def test_runtime_preparation_honours_uv_wrapper(tmp_path):
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    log = tmp_path / "commands"
+    wrapper = tools / "wrap"
+    wrapper.write_text('#!/bin/bash\nprintf "%s\\n" "$*" >> "$COMMAND_LOG"\n')
+    wrapper.chmod(0o755)
+    runtime = tmp_path / "runtime"
+    installer = Path(__file__).parents[1] / "transcriber/server/prepare-runtime.sh"
+    subprocess.run(
+        ["bash", str(installer), str(runtime), "service.py"],
+        env={
+            **os.environ,
+            "PATH": f"{tools}:/usr/bin:/bin",
+            "COMMAND_LOG": str(log),
+            "RUNTIME_UV": "wrap -- uv",
+        },
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert [line.split()[:3] for line in log.read_text().splitlines()] == [
+        ["--", "uv", "venv"],
+        ["--", "uv", "pip"],
+        ["--", "uv", "pip"],
+    ]
+
+
 def test_runtime_preparation_propagates_install_failure(tmp_path):
     tools = tmp_path / "tools"
     tools.mkdir()

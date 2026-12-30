@@ -23,6 +23,10 @@ laptop                          remote-transcriber (Mac Mini)                web
 
 ## Critical Rules
 
+0. **This repo is public.** Follow "Public Repository: Keep Private Details Out"
+   in the root `AGENTS.md`: real hostnames, accounts, paths and private feeds go
+   in gitignored `Makefile.local` / `AGENTS.local.md`, never in tracked files.
+   Run `make check-public` from the repo root before committing.
 1. **NEVER edit files directly on remote-transcriber.** Remote Transcriber is deployed from this repo.
    Edit `transcriber/server/transcriber.py` here, commit, then `make deploy`.
 2. **Always use `uv run`**, never `python3` or `pip`. All scripts use PEP 723

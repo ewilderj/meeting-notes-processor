@@ -12,3 +12,4 @@ config.yaml
 nohup.out
 AGENTS.local.md
 Makefile.local
+.public-denylist
